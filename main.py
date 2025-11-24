@@ -8,12 +8,12 @@ def main():
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
 
-    if (len(sys.argv) < 2) {
+    if (len(sys.argv) < 2):
         raise Error(f"Expected token content as input argument, received {sys.argv}")
-    }
+    
     contents = sys.argv[1]
     response = client.models.generate_content(
-        model='gemini-2.0-flash-001', contents="Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."
+        model='gemini-2.0-flash-001', contents=contents
     )
 
     print("Hello from ai-agent!")
