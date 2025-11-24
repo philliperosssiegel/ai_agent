@@ -2,6 +2,7 @@ import os
 import sys
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 def main():
     load_dotenv()
@@ -11,14 +12,22 @@ def main():
     if (len(sys.argv) < 2):
         raise Error(f"Expected token content as input argument, received {sys.argv}")
     
-    contents = sys.argv[1]
+    user_prompt = sys.argv[1]
+    verbose_flag = "--verbose" in sys.argv
+
+
+    messages = [
+        types.Content(role="user", parts=[types.Part(text=user_prompt)]),
+    ]
+    
     response = client.models.generate_content(
-        model='gemini-2.0-flash-001', contents=contents
+        model='gemini-2.0-flash-001', contents=messages
     )
 
-    print("Hello from ai-agent!")
+    if verbose_flag:
+        print(f"User prompt: {user_prompt}")   
+        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
     print(response.text)
-    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
-
+    
 if __name__ == "__main__":
     main()
