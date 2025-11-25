@@ -3,8 +3,10 @@ import google.genai.types as types
 
 def get_files_info(working_directory, directory="."):
     try:
-        abs_full_path = os.path.abspath(os.path.join(working_directory, directory))
-        if (not abs_full_path.startswith(os.path.abspath(working_directory))):
+        abs_working_dir = os.path.abspath(working_directory)
+        abs_full_path = os.path.abspath(os.path.join(abs_working_dir, directory))
+
+        if not abs_full_path.startswith(abs_working_dir):
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
         if (not os.path.isdir(abs_full_path)):
             return f'Error: "{directory}" is not a directory'
@@ -15,7 +17,6 @@ def get_files_info(working_directory, directory="."):
 
         return file_content_str
     except Exception as e:
-        # return f"Error encountered during execution of get_files_info function call with working_directory={working_directory}, directory={directory} --> {e}"
         return f"Error: {e}"
 
 schema_get_files_info = types.FunctionDeclaration(
