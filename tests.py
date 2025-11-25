@@ -20,6 +20,7 @@ if __name__ == "__main__":
     # print("Result for '../' directory")
     # print(get_files_info("calculator", "../"))
     # print("\n")
+
     # print(get_file_content("calculator", "lorem.txt"))
 
     # print(get_file_content("calculator", "main.py"))

@@ -4,8 +4,10 @@ import subprocess
 
 def run_python_file(working_directory, file_path, args=[]):
     try:
-        abs_full_path = os.path.abspath(os.path.join(working_directory, file_path))
-        if (not abs_full_path.startswith(os.path.abspath(working_directory))):
+        working_dir_abs = os.path.abspath(working_directory)
+        abs_full_path = os.path.abspath(os.path.join(working_dir_abs, file_path))
+
+        if not os.path.commonpath([working_dir_abs, abs_full_path]) == working_dir_abs:
             return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
         if (not os.path.exists(abs_full_path)):
             return f'Error: File "{file_path}" not found.'
@@ -13,14 +15,14 @@ def run_python_file(working_directory, file_path, args=[]):
             return f'Error: "{file_path}" is not a Python file.'
         
         completed_process = subprocess.run(
-                [sys.executable, file_path] + args,
+                ["python", file_path] + args, #instructed to hardcode "python" instead of using sys.executable
                 capture_output=True,
                 text=True,
                 timeout=30,
                 cwd=working_directory
             )
 
-        return_string = f"STDOUT: {completed_process.stdout}\nSTDERR: {completed_process.stderr}"
+        return_string = f"STDOUT: {completed_process.stdout.rstrip('\n')}\nSTDERR: {completed_process.stderr.rstrip('\n')}"
 
         if (completed_process.returncode != 0):
             return_string += f"\nProcess exited with code {completed_process.returncode}"
