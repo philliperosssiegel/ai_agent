@@ -38,3 +38,6 @@ if __name__ == "__main__":
     print(run_python_file("calculator", "../main.py")) #(this should return an error)
     print(run_python_file("calculator", "nonexistent.py")) #(this should return an error)
     print(run_python_file("calculator", "lorem.txt")) #(this should return an error)
+
+    # print(get_files_info({'directory': '.'}))
+    # # print(get_files_info({'directory': 'pkg'}))
