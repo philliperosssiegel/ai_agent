@@ -9,6 +9,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.run_python_file import schema_run_python_file
 from functions.write_file import schema_write_file
+from functions.call_function import call_function
 
 def main():
     load_dotenv()
@@ -62,8 +63,18 @@ All paths you provide should be relative to the working directory. You do not ne
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
     
     if (response.function_calls):
+        function_call_result_ls = []
         for function_call in response.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            # print(f"Calling function: {function_call.name}({function_call.args})")
+            function_call_result = call_function(function_call, verbose_flag)
+   
+            try:
+                function_call_result_ls.append(function_call_result.parts[0].function_response.response)
+            except Exception as e:
+                raise RuntimeError(f"Unexpected return result from {function_call.name} function call with args={function_call.args}")
+            
+            if verbose_flag:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
     else:
         print(response.text)
 
