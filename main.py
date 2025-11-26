@@ -5,12 +5,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-# from functions.get_files_info import schema_get_files_info
-# from functions.get_file_content import schema_get_file_content
-# from functions.run_python_file import schema_run_python_file
-# from functions.write_file import schema_write_file
 from call_function import call_function, available_functions
-
 from prompts import system_prompt
 
 def generate_content(client, messages, verbose):
@@ -24,7 +19,6 @@ def generate_content(client, messages, verbose):
     )
 
     if verbose:
-        # print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
     
     if not response.function_calls:
@@ -32,7 +26,6 @@ def generate_content(client, messages, verbose):
     
     function_response_parts_ls = []
     for function_call_part in response.function_calls:
-        # print(f"Calling function: {function_call.name}({function_call.args})")
         function_call_part_result = call_function(function_call_part, verbose)
 
         if not function_call_part_result.parts or not function_call_part_result.parts[0].function_response:

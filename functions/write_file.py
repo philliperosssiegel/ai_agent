@@ -1,4 +1,5 @@
 import os
+
 import google.genai.types as types
 
 def write_file(working_directory, file_path, content):
