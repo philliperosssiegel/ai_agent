@@ -9,35 +9,44 @@ from call_function import call_function, available_functions
 from prompts import system_prompt
 
 def generate_content(client, messages, verbose):
-    response = client.models.generate_content(
-        model='gemini-2.0-flash-001',
-        contents=messages,
-        config=types.GenerateContentConfig(
-                tools=[available_functions],
-                system_instruction=system_prompt
-            )
-    )
+    while True:
 
-    if verbose:
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
-    
-    if not response.function_calls:
-        return response.text
-    
-    function_response_parts_ls = []
-    for function_call_part in response.function_calls:
-        function_call_part_result = call_function(function_call_part, verbose)
-
-        if not function_call_part_result.parts or not function_call_part_result.parts[0].function_response:
-            raise Exception(f"Unexpected return result from {function_call_part.name} function call with args={function_call_part.args}, empty function call result")
+        response = client.models.generate_content(
+            model='gemini-2.0-flash-001',
+            contents=messages,
+            config=types.GenerateContentConfig(
+                    tools=[available_functions],
+                    system_instruction=system_prompt
+                )
+        )
 
         if verbose:
-            print(f"-> {function_call_part_result.parts[0].function_response.response}")
-    
-        function_response_parts_ls.append(function_call_part_result.parts[0])
-    if not function_response_parts_ls:
-        raise Exception("No function responses generated, exiting")    
+            print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}", "\n", f"Response tokens: {response.usage_metadata.candidates_token_count}")
         
+        if not response.function_calls:
+            return response.text
+        
+        function_response_parts_ls = []
+        for function_call_part in response.function_calls:
+            function_call_part_result = call_function(function_call_part, verbose)
+
+            if not function_call_part_result.parts or not function_call_part_result.parts[0].function_response:
+                raise Exception(f"Unexpected return result from {function_call_part.name} function call with args={function_call_part.args}, empty function call result")
+
+            if verbose:
+                print(f"-> {function_call_part_result.parts[0].function_response.response}")
+        
+            function_response_parts_ls.append(function_call_part_result.parts[0])
+        if not function_response_parts_ls:
+            raise Exception("No function responses generated, exiting")    
+        
+        messages.append(
+            types.Content(
+                role="user_or_tool",
+                parts=function_response_parts_ls
+            )
+        )
+
 def main():
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -67,8 +76,10 @@ def main():
         types.Content(role="user", parts=[types.Part(text=user_prompt)]),
     ]
 
-    generate_content(client, messages, verbose)
+    final_text = generate_content(client, messages, verbose)
 
-
+    if final_text:
+        print(final_text)
+        
 if __name__ == "__main__":
     main()
